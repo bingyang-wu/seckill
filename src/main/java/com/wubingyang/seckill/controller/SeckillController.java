@@ -2,9 +2,9 @@ package com.wubingyang.seckill.controller;
 
 import com.wubingyang.seckill.service.SeckillService;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/seckill")
@@ -14,24 +14,35 @@ public class SeckillController {
     private SeckillService seckillService;
 
     // 初始化库存接口
-    @GetMapping("/init")
-    public String init(Long goodsId, Integer stock) {
+    @PostMapping("/init")
+    public Map<String, Object> init(@RequestParam Long goodsId, @RequestParam Integer stock) {
+        if (goodsId == null || goodsId <= 0) {
+            return Map.of("code", -1, "msg", "商品ID不合法");
+        }
+        if (stock == null || stock <= 0) {
+            return Map.of("code", -1, "msg", "库存数量不合法");
+        }
         seckillService.initStock(goodsId, stock);
-        return "库存初始化成功";
+        return Map.of("code", 0, "msg", "库存初始化成功");
     }
 
-    // 秒杀接口
-    @GetMapping("/do")
-    public String doSeckill(Long userId, Long goodsId) {
+    // 秒杀接口（写操作用 POST）
+    @PostMapping("/do")
+    public Map<String, Object> doSeckill(@RequestParam Long userId, @RequestParam Long goodsId) {
+        if (userId == null || userId <= 0) {
+            return Map.of("code", -1, "msg", "用户ID不合法");
+        }
+        if (goodsId == null || goodsId <= 0) {
+            return Map.of("code", -1, "msg", "商品ID不合法");
+        }
 
         int result = seckillService.seckill(userId, goodsId);
 
-        if (result == 1) {
-            return "秒杀成功 🎉";
-        } else if (result == 0) {
-            return "库存不足 ❌";
-        } else {
-            return "重复下单 ⚠️";
-        }
+        return switch (result) {
+            case 1 -> Map.of("code", 0, "msg", "秒杀成功，订单创建中");
+            case 0 -> Map.of("code", 1, "msg", "库存不足");
+            case -1 -> Map.of("code", 2, "msg", "重复下单");
+            default -> Map.of("code", -1, "msg", "系统异常");
+        };
     }
 }

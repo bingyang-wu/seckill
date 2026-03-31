@@ -1,23 +1,26 @@
 package com.wubingyang.seckill.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Data;
 
 import java.util.Date;
 
 @Data
-@Entity(name = "seckill_order")
+@Entity
+@Table(name = "seckill_order",
+       uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "goods_id"}))
 public class SeckillOrder {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "user_id", nullable = false)
     private Long userId;
+
+    @Column(name = "goods_id", nullable = false)
     private Long goodsId;
 
+    @Column(name = "create_time", nullable = false)
     private Date createTime = new Date();
 }
